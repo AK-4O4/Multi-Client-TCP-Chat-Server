@@ -31,23 +31,34 @@ This project is a concurrent chat application built from scratch using Python's 
 ## 🖥️ To Run
 
 #### **1. Start the Server**
-```bash
-python server/server.py
-```
+*   **Server GUI with Live Thread Visualizer (Recommended for Demo):**
+    ```bash
+    python server/server_gui.py
+    # or:
+    python server/server.py --gui
+    ```
+    Shows the `Main Accept Thread`, live `threading.Lock()` pulses on `clients{}`, each spawned `Worker-N` thread (with OS `TID`, user, and current action), plain-English explanations, and a real-time thread event timeline.
+*   **Headless CLI Server:**
+    ```bash
+    python server/server.py
+    ```
 Optional flags: `--host 0.0.0.0 --port 5555`. At startup, the server prints both `127.0.0.1` and the machine's LAN IPv4 address for lab PC demos.
 
 #### **2. Start the Client(s)**
-*   **GUI Client (CustomTkinter):**
+*   **GUI Client with 2-Thread Visualizer (CustomTkinter):**
     ```bash
     python client/client_gui.py
+    # optional auto-login flag:
+    python client/client_gui.py --nick Alice
     ```
+    Displays a live side-by-side diagram of `Thread 1: Main / UI Thread` (drawing UI & calling `sendall()`) and `Thread 2: Receiver Thread` (listening on `recv()` and handing updates back safely via `root.after(0)`), plus a collapsible activity log (`Hide Threads` / `Show Threads`).
 *   **CLI Client:**
     ```bash
     python client/client_cli.py
     ```
 
 #### **3. Connecting Across Multiple Lab PCs (Distributed Setup)**
-1. Start `python server/server.py` on the Server PC and note the LAN IPv4 address printed at startup (or run `ipconfig`, e.g. `192.168.1.15`).
+1. Start `python server/server_gui.py` (or `python server/server.py`) on the Server PC and note the LAN IPv4 address shown at startup (or via `ipconfig`, e.g. `192.168.1.15`).
 2. Ensure Windows Firewall on the Server PC allows incoming TCP connections on port `5555`.
 3. On each Client PC, pass `--host` on the command line (or update `SERVER_IP` in `client/client_gui.py` / `HOST` in `client/client_cli.py`):
     ```bash
@@ -69,10 +80,11 @@ PDC_Chat_Server/
 │
 ├── client/
 │   ├── client_cli.py       # Dual-thread command-line client
-│   └── client_gui.py       # Thread-safe CustomTkinter GUI client
+│   └── client_gui.py       # Thread-safe GUI client + live 2-thread visualizer
 │
 ├── server/
-│   └── server.py           # Multi-threaded TCP chat server
+│   ├── server.py           # Multi-threaded TCP chat server (supports --gui)
+│   └── server_gui.py       # Live server thread & lock visualizer UI
 │
 ├── tests/
 │   └── benchmark.py        # 8-client functional test suite & latency benchmark
