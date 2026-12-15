@@ -6,7 +6,7 @@
 
 | Command | Syntax | Description |
 | :--- | :--- | :--- |
-| **/nick** | `/nick <name>` | Sets or changes the user's display name. Returns an error if the name is already taken by another active user. |
-| **/msg** | `/msg <name> <text>` | Sends a private message to the specified user. Returns an error if the target user is offline. |
-| **/quit** | `/quit` | Disconnects the client from the server, cleans up the socket, and broadcasts a "[User] has left" message. |
-| *(none)* | `<text>` | Any standard text typed without a slash will be broadcast to all currently connected users. |
+| **/nick** | `/nick <name>` | Sets or changes the user's display name (1–32 chars, no spaces, cannot start with `/`). Refuses names already in use (case-insensitive). |
+| **/msg** | `/msg <name> <text>` | Sends a private message to the specified user (case-insensitive match) and echoes `[PM to <name>]` to the sender. Returns an error if the target user is offline or self-targeted. |
+| **/quit** | `/quit` | Disconnects the client cleanly, closes the socket, and broadcasts `[Server] * <name> has left the chat.` to remaining users. |
+| *(none)* | `<text>` | Any standard text typed without a command prefix is broadcast to all currently connected users. |
