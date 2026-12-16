@@ -37,7 +37,7 @@ This project is a concurrent chat application built from scratch using Python's 
     # or:
     python server/server.py --gui
     ```
-    Shows the `Main Accept Thread`, live `threading.Lock()` pulses on `clients{}`, each spawned `Worker-N` thread (with OS `TID`, user, and current action), plain-English explanations, and a real-time thread event timeline.
+    Shows the `Main Accept Thread`, live `threading.Lock()` pulses on `clients{}`, each spawned `Worker-N` thread (with OS `TID`, user, and current action), and plain-English explanations.
 *   **Headless CLI Server:**
     ```bash
     python server/server.py
@@ -51,7 +51,7 @@ Optional flags: `--host 0.0.0.0 --port 5555`. At startup, the server prints both
     # optional auto-login flag:
     python client/client_gui.py --nick Alice
     ```
-    Displays a live side-by-side diagram of `Thread 1: Main / UI Thread` (drawing UI & calling `sendall()`) and `Thread 2: Receiver Thread` (listening on `recv()` and handing updates back safely via `root.after(0)`), plus a collapsible activity log (`Hide Threads` / `Show Threads`).
+    Displays a live collapsible diagram (`Hide Threads` / `Show Threads`) of `Thread 1: Main / UI Thread` (drawing UI & calling `sendall()`) and `Thread 2: Receiver Thread` (listening on `recv()` and handing updates back safely via `root.after(0)`).
 *   **CLI Client:**
     ```bash
     python client/client_cli.py

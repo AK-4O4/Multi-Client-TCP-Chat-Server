@@ -63,8 +63,8 @@ class ChatClient:
         self._redraw_pending = False
 
         self.root.title("PDC Chat Client")
-        self.root.geometry("980x690")
-        self.root.minsize(760, 560)
+        self.root.geometry("960x530")
+        self.root.minsize(760, 470)
         ctk.set_appearance_mode("Dark")
         self.root.configure(fg_color=BG_ROOT)
 
@@ -98,10 +98,6 @@ class ChatClient:
         # --- GUI SETUP ---
         self._build_ui()
 
-        self._log_thread_event(
-            "MAIN",
-            f"Main/UI Thread (TID {self.main_tid}) built chat window for '{self.nick}'.",
-        )
         if welcome_line:
             self._append_message(welcome_line)
 
@@ -243,16 +239,16 @@ class ChatClient:
 
         self.thread_canvas = tk.Canvas(
             self.thread_panel,
-            height=296,
+            height=300,
             bg=BG_CANVAS,
             highlightthickness=1,
             highlightbackground=BORDER_CARD,
         )
-        self.thread_canvas.pack(fill="x", padx=12, pady=(0, 8))
+        self.thread_canvas.pack(fill="both", expand=True, padx=12, pady=(0, 8))
         self.thread_canvas.bind("<Configure>", self._on_canvas_resize)
 
         callout = ctk.CTkFrame(self.thread_panel, fg_color="#0D1628", corner_radius=8)
-        callout.pack(fill="x", padx=12, pady=(0, 8))
+        callout.pack(fill="x", padx=12, pady=(0, 12))
         ctk.CTkLabel(
             callout,
             text=(
@@ -263,24 +259,7 @@ class ChatClient:
             text_color="#CBD5E1",
             justify="left",
             wraplength=360,
-        ).pack(anchor="w", padx=10, pady=7)
-
-        ctk.CTkLabel(
-            self.thread_panel,
-            text="Client Thread Activity Log",
-            font=("Segoe UI", 12, "bold"),
-            text_color=TEXT_MUTED,
-        ).pack(anchor="w", padx=14, pady=(0, 4))
-
-        self.thread_log = ctk.CTkTextbox(
-            self.thread_panel,
-            fg_color=BG_CANVAS,
-            text_color="#CBD5E1",
-            font=("Consolas", 10),
-            wrap="word",
-            state="disabled",
-        )
-        self.thread_log.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+        ).pack(anchor="w", padx=10, pady=8)
 
     def toggle_thread_panel(self):
         if self._threads_visible:
@@ -369,21 +348,6 @@ class ChatClient:
             self.nick = candidate
             return reply
 
-    def _log_thread_event(self, tag, text):
-        if self._closing:
-            return
-        ts = time.strftime("%H:%M:%S")
-        try:
-            self.thread_log.configure(state="normal")
-            self.thread_log.insert(tk.END, f"[{ts}] [{tag}] {text}\n")
-            line_count = int(self.thread_log.index("end-1c").split(".")[0])
-            if line_count > 160:
-                self.thread_log.delete("1.0", f"{line_count - 150}.0")
-            self.thread_log.see(tk.END)
-            self.thread_log.configure(state="disabled")
-        except tk.TclError:
-            pass
-
     def _append_message(self, line):
         """Append a line to the chat box on the Tk main thread."""
         if self._closing:
@@ -409,10 +373,6 @@ class ChatClient:
         if self._closing:
             return
         self.recv_tid = tid
-        self._log_thread_event(
-            "CREATED",
-            f"Receiver Thread (TID {tid}) started in background on recv().",
-        )
         self._redraw_thread_canvas()
 
     def _on_message_received(self, line):
@@ -421,11 +381,6 @@ class ChatClient:
         self._append_message(line)
         self.recv_flash_until = time.monotonic() + 0.75
         self._has_active_flash = True
-        preview = line if len(line) <= 44 else f"{line[:41]}..."
-        self._log_thread_event(
-            "RECV->UI",
-            f"Receiver Thread got \"{preview}\" -> handed off safely via root.after(0).",
-        )
         self._redraw_thread_canvas()
 
     def _handle_disconnect(self):
@@ -433,7 +388,6 @@ class ChatClient:
         if self._closing:
             return
         self._connected = False
-        self._log_thread_event("STOPPED", f"Receiver Thread (TID {self.recv_tid}) exited after disconnect.")
         try:
             self.conn_badge.configure(text="● Disconnected", text_color=ACCENT_RED)
             self.chat_area.configure(state="normal")
@@ -495,11 +449,6 @@ class ChatClient:
             self.msg_entry.delete(0, tk.END)
             self.main_flash_until = time.monotonic() + 0.75
             self._has_active_flash = True
-            preview = msg if len(msg) <= 44 else f"{msg[:41]}..."
-            self._log_thread_event(
-                "SEND",
-                f"Main/UI Thread sent \"{preview}\" over TCP socket.",
-            )
             self._redraw_thread_canvas()
         except OSError:
             self.msg_entry.delete(0, tk.END)
@@ -522,7 +471,8 @@ class ChatClient:
         c.delete("all")
 
         w = max(c.winfo_width(), 360)
-        h = max(c.winfo_height(), 292)
+        h = max(c.winfo_height(), 296)
+        dy = max(0.0, (h - 296.0) / 2.0)
         now = time.monotonic()
 
         pad_x = 14
@@ -536,10 +486,10 @@ class ChatClient:
         main_badge = "Sending over TCP!" if main_flashing else "Idle — Waiting for input"
         main_badge_col = ACCENT_BLUE if main_flashing else "#334155"
 
-        draw_round_rect(c, pad_x, 10, w - pad_x, 96, radius=10, fill=main_fill, outline=main_border, width=2)
+        draw_round_rect(c, pad_x, dy + 10, w - pad_x, dy + 96, radius=10, fill=main_fill, outline=main_border, width=2)
         c.create_text(
             pad_x + 12,
-            25,
+            dy + 25,
             text="Thread 1: Main / UI Thread",
             anchor="w",
             fill=TEXT_PRIMARY,
@@ -547,7 +497,7 @@ class ChatClient:
         )
         c.create_text(
             w - pad_x - 12,
-            25,
+            dy + 25,
             text=f"TID: {self.main_tid}",
             anchor="e",
             fill=TEXT_MUTED,
@@ -555,17 +505,17 @@ class ChatClient:
         )
         c.create_text(
             pad_x + 12,
-            48,
+            dy + 48,
             text="Draws this window, reads your typing & sends messages.",
             anchor="w",
             width=card_w - 24,
             fill="#CBD5E1",
             font=("Segoe UI", 9),
         )
-        draw_round_rect(c, pad_x + 12, 66, pad_x + 190, 88, radius=6, fill=main_badge_col, outline="")
+        draw_round_rect(c, pad_x + 12, dy + 66, pad_x + 190, dy + 88, radius=6, fill=main_badge_col, outline="")
         c.create_text(
             pad_x + 101,
-            77,
+            dy + 77,
             text=main_badge,
             fill="#07101E" if main_flashing else TEXT_PRIMARY,
             font=("Segoe UI", 8, "bold"),
@@ -575,14 +525,14 @@ class ChatClient:
         sock_x1 = pad_x + 8
         sock_x2 = max(sock_x1 + 150, w - 128)
         sock_cx = (sock_x1 + sock_x2) / 2
-        sock_y1 = 128
-        sock_y2 = 168
+        sock_y1 = dy + 128
+        sock_y2 = dy + 168
 
         # Down arrow: Thread 1 -> TCP Socket
-        c.create_line(sock_cx, 96, sock_cx, sock_y1, fill=ACCENT_BLUE if main_flashing else "#64748B", width=2, arrow=tk.LAST)
+        c.create_line(sock_cx, dy + 96, sock_cx, sock_y1, fill=ACCENT_BLUE if main_flashing else "#64748B", width=2, arrow=tk.LAST)
         c.create_text(
             sock_cx + 8,
-            112,
+            dy + 112,
             text="sendall()",
             anchor="w",
             fill=ACCENT_BLUE if main_flashing else TEXT_MUTED,
@@ -602,10 +552,10 @@ class ChatClient:
         # Down arrow: TCP Socket -> Thread 2
         recv_flashing = now < self.recv_flash_until
         recv_arrow_col = ACCENT_GREEN if recv_flashing else "#64748B"
-        c.create_line(sock_cx, sock_y2, sock_cx, 200, fill=recv_arrow_col, width=2, arrow=tk.LAST)
+        c.create_line(sock_cx, sock_y2, sock_cx, dy + 200, fill=recv_arrow_col, width=2, arrow=tk.LAST)
         c.create_text(
             sock_cx + 8,
-            184,
+            dy + 184,
             text="recv()",
             anchor="w",
             fill=ACCENT_GREEN if recv_flashing else TEXT_MUTED,
@@ -616,18 +566,18 @@ class ChatClient:
         handoff_col = ACCENT_GREEN if recv_flashing else "#475569"
         c.create_line(
             handoff_x,
-            200,
+            dy + 200,
             handoff_x,
-            96,
+            dy + 96,
             fill=handoff_col,
             width=2 if not recv_flashing else 3,
             dash=(4, 3),
             arrow=tk.LAST,
         )
-        draw_round_rect(c, handoff_x - 48, 131, handoff_x + 44, 165, radius=6, fill="#0D1E22" if recv_flashing else "#0E172A", outline=handoff_col, width=1)
+        draw_round_rect(c, handoff_x - 48, dy + 131, handoff_x + 44, dy + 165, radius=6, fill="#0D1E22" if recv_flashing else "#0E172A", outline=handoff_col, width=1)
         c.create_text(
             handoff_x - 2,
-            148,
+            dy + 148,
             text="root.after(0)\nSafe UI Handoff",
             justify="center",
             fill=ACCENT_GREEN if recv_flashing else TEXT_MUTED,
@@ -654,8 +604,8 @@ class ChatClient:
             recv_badge_col = "#1E3A3A"
             recv_text_col = "#A7F3D0"
 
-        y2_top = 200
-        y2_bot = min(h - 8, 286)
+        y2_top = dy + 200
+        y2_bot = min(h - 8, dy + 286)
         draw_round_rect(c, pad_x, y2_top, w - pad_x, y2_bot, radius=10, fill=recv_fill, outline=recv_border, width=2)
         c.create_text(
             pad_x + 12,

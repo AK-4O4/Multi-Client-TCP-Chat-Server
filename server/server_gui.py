@@ -130,23 +130,13 @@ class ServerVisualizerApp:
             hover_color="#DC2626",
             command=self.toggle_server,
         )
-        self.toggle_btn.pack(side="left", padx=(0, 8))
-
-        self.clear_btn = ctk.CTkButton(
-            controls_col,
-            text="Clear Log",
-            width=88,
-            fg_color="#1E293B",
-            hover_color="#334155",
-            command=self.clear_log,
-        )
-        self.clear_btn.pack(side="left")
+        self.toggle_btn.pack(side="left")
 
         # Main Two-Column Content Area
         content = ctk.CTkFrame(self.root, fg_color="transparent")
         content.pack(fill="both", expand=True, padx=14, pady=(0, 14))
-        content.columnconfigure(0, weight=64)
-        content.columnconfigure(1, weight=36)
+        content.columnconfigure(0, weight=68)
+        content.columnconfigure(1, weight=32)
         content.rowconfigure(0, weight=1)
 
         # Left Panel: Visual Thread Architecture Canvas
@@ -192,11 +182,10 @@ class ServerVisualizerApp:
         self.canvas.pack(fill="both", expand=True, padx=12, pady=(0, 12))
         self.canvas.bind("<Configure>", self._on_canvas_resize)
 
-        # Right Panel: Plain-English Guide + Live Timeline
+        # Right Panel: Plain-English Guide
         right_col = ctk.CTkFrame(content, fg_color="transparent")
         right_col.grid(row=0, column=1, sticky="nsew")
-        right_col.rowconfigure(0, weight=0)
-        right_col.rowconfigure(1, weight=1)
+        right_col.rowconfigure(0, weight=1)
         right_col.columnconfigure(0, weight=1)
 
         guide_card = ctk.CTkFrame(
@@ -206,14 +195,14 @@ class ServerVisualizerApp:
             border_width=1,
             corner_radius=12,
         )
-        guide_card.grid(row=0, column=0, sticky="ew", pady=(0, 10))
+        guide_card.grid(row=0, column=0, sticky="nsew")
 
         ctk.CTkLabel(
             guide_card,
             text="How Server Threads Work (Simple Words)",
-            font=("Segoe UI", 14, "bold"),
+            font=("Segoe UI", 15, "bold"),
             text_color=TEXT_PRIMARY,
-        ).pack(anchor="w", padx=14, pady=(12, 6))
+        ).pack(anchor="w", padx=14, pady=(14, 10))
 
         guide_items = [
             (
@@ -233,48 +222,22 @@ class ServerVisualizerApp:
             ),
         ]
         for heading, desc, color in guide_items:
-            row = ctk.CTkFrame(guide_card, fg_color="#0D1628", corner_radius=8)
-            row.pack(fill="x", padx=12, pady=(0, 8))
+            row = ctk.CTkFrame(guide_card, fg_color="#0D1628", corner_radius=10)
+            row.pack(fill="both", expand=True, padx=12, pady=(0, 12))
             ctk.CTkLabel(
                 row,
                 text=heading,
-                font=("Segoe UI", 12, "bold"),
+                font=("Segoe UI", 13, "bold"),
                 text_color=color,
-            ).pack(anchor="w", padx=10, pady=(6, 1))
+            ).pack(anchor="w", padx=12, pady=(12, 4))
             ctk.CTkLabel(
                 row,
                 text=desc,
-                font=("Segoe UI", 11),
+                font=("Segoe UI", 12),
                 text_color="#CBD5E1",
                 justify="left",
-                wraplength=340,
-            ).pack(anchor="w", padx=10, pady=(0, 7))
-
-        log_card = ctk.CTkFrame(
-            right_col,
-            fg_color=BG_CARD,
-            border_color=BORDER_CARD,
-            border_width=1,
-            corner_radius=12,
-        )
-        log_card.grid(row=1, column=0, sticky="nsew")
-
-        ctk.CTkLabel(
-            log_card,
-            text="Live Thread Timeline",
-            font=("Segoe UI", 14, "bold"),
-            text_color=TEXT_PRIMARY,
-        ).pack(anchor="w", padx=14, pady=(12, 6))
-
-        self.timeline_box = ctk.CTkTextbox(
-            log_card,
-            fg_color=BG_CANVAS,
-            text_color="#E2E8F0",
-            font=("Consolas", 11),
-            wrap="word",
-            state="disabled",
-        )
-        self.timeline_box.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+                wraplength=310,
+            ).pack(anchor="w", padx=12, pady=(0, 12))
 
     def _on_canvas_resize(self, _event=None):
         if not self._redraw_pending:
@@ -334,20 +297,6 @@ class ServerVisualizerApp:
         else:
             self.start_server_thread()
 
-    def clear_log(self):
-        self.timeline_box.configure(state="normal")
-        self.timeline_box.delete("1.0", tk.END)
-        self.timeline_box.configure(state="disabled")
-
-    def _append_timeline(self, timestamp, tag, summary):
-        self.timeline_box.configure(state="normal")
-        self.timeline_box.insert(tk.END, f"[{timestamp}] [{tag}] {summary}\n")
-        line_count = int(self.timeline_box.index("end-1c").split(".")[0])
-        if line_count > 260:
-            self.timeline_box.delete("1.0", f"{line_count - 250}.0")
-        self.timeline_box.see(tk.END)
-        self.timeline_box.configure(state="disabled")
-
     def _poll_events(self):
         if self.closing:
             return
@@ -363,8 +312,6 @@ class ServerVisualizerApp:
 
             changed = True
             etype = ev.get("type", "")
-            ts = ev.get("time", time.strftime("%H:%M:%S"))
-            summary = ev.get("summary", "")
 
             if etype == "server_started":
                 self.server_running = True
@@ -374,7 +321,6 @@ class ServerVisualizerApp:
                     text=f"Listening: {self.host}:{self.port}  |  LAN IP: {self.lan_ip}  |  Status: Running"
                 )
                 self.toggle_btn.configure(text="Stop Server", fg_color=ACCENT_RED, hover_color="#DC2626")
-                self._append_timeline(ts, "MAIN", summary)
 
             elif etype == "server_stopped":
                 self.server_running = False
@@ -384,7 +330,6 @@ class ServerVisualizerApp:
                     text=f"Listening: {self.host}:{self.port}  |  LAN IP: {self.lan_ip}  |  Status: Stopped"
                 )
                 self.toggle_btn.configure(text="Start Server", fg_color=ACCENT_GREEN, hover_color="#059669")
-                self._append_timeline(ts, "STOP", summary)
 
             elif etype == "server_error":
                 self.server_running = False
@@ -393,7 +338,6 @@ class ServerVisualizerApp:
                     text_color=ACCENT_RED,
                 )
                 self.toggle_btn.configure(text="Start Server", fg_color=ACCENT_GREEN, hover_color="#059669")
-                self._append_timeline(ts, "ERROR", summary)
 
             elif etype == "thread_created":
                 wname = ev["thread_name"]
@@ -408,7 +352,6 @@ class ServerVisualizerApp:
                     "color": ACCENT_VIOLET,
                     "flash_until": now + 1.0,
                 }
-                self._append_timeline(ts, "CREATED", summary)
 
             elif etype == "client_registered":
                 wname = ev["thread_name"]
@@ -423,7 +366,6 @@ class ServerVisualizerApp:
                             "flash_until": now + 0.9,
                         }
                     )
-                self._append_timeline(ts, "JOINED", summary)
 
             elif etype == "lock_pulse":
                 self.lock_flash_until = now + 0.9
@@ -432,7 +374,6 @@ class ServerVisualizerApp:
                 wname = ev.get("thread_name")
                 if wname in self.workers:
                     self.workers[wname]["flash_until"] = now + 0.75
-                self._append_timeline(ts, "LOCK", summary)
 
             elif etype == "client_renamed":
                 wname = ev["thread_name"]
@@ -447,7 +388,6 @@ class ServerVisualizerApp:
                             "flash_until": now + 1.1,
                         }
                     )
-                self._append_timeline(ts, "NICK", summary)
 
             elif etype == "message_routed":
                 self.message_count += 1
@@ -473,14 +413,11 @@ class ServerVisualizerApp:
                                 "flash_until": now + 1.2,
                             }
                         )
-                tag = "PM" if kind == "pm" else "BCAST"
-                self._append_timeline(ts, tag, summary)
 
             elif etype == "thread_ended":
                 wname = ev["thread_name"]
                 self.client_count = ev.get("client_count", self.client_count)
                 self.workers.pop(wname, None)
-                self._append_timeline(ts, "ENDED", summary)
 
         # Check if any temporary pulse/highlight just expired so cards return to calm state
         any_flash_active = (now < self.main_flash_until) or (now < self.lock_flash_until)
