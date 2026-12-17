@@ -1,0 +1,162 @@
+{
+  "config": {
+    "ns": [
+      1,
+      2,
+      5,
+      8,
+      10
+    ],
+    "client_timeout_s": 3.0,
+    "broadcast_rounds": 20
+  },
+  "multithreaded": {
+    "connect": [
+      {
+        "clients": 1,
+        "welcomed": 1,
+        "blocked": 0,
+        "welcome_ms_median": 1.4751999988220632,
+        "welcome_ms_max": 1.4751999988220632
+      },
+      {
+        "clients": 2,
+        "welcomed": 2,
+        "blocked": 0,
+        "welcome_ms_median": 1.257799995073583,
+        "welcome_ms_max": 1.34599999000784
+      },
+      {
+        "clients": 5,
+        "welcomed": 5,
+        "blocked": 0,
+        "welcome_ms_median": 1.9325000030221418,
+        "welcome_ms_max": 15.381100005470216
+      },
+      {
+        "clients": 8,
+        "welcomed": 8,
+        "blocked": 0,
+        "welcome_ms_median": 2.5323499939986505,
+        "welcome_ms_max": 3.297200004453771
+      },
+      {
+        "clients": 10,
+        "welcomed": 10,
+        "blocked": 0,
+        "welcome_ms_median": 2.6938999944832176,
+        "welcome_ms_max": 4.067400004714727
+      }
+    ],
+    "broadcast": [
+      {
+        "n": 20,
+        "median": 0.09639999916544184,
+        "p95": 0.14960000407882035,
+        "max": 0.23060000967234373,
+        "clients": 1
+      },
+      {
+        "n": 40,
+        "median": 0.0933499977691099,
+        "p95": 0.1669000048423186,
+        "max": 0.22839999292045832,
+        "clients": 2
+      },
+      {
+        "n": 100,
+        "median": 0.13020000187680125,
+        "p95": 0.21670000569429249,
+        "max": 0.3648999991128221,
+        "clients": 5
+      },
+      {
+        "n": 160,
+        "median": 0.18475000251783058,
+        "p95": 0.32130000181496143,
+        "max": 0.5230000097071752,
+        "clients": 8
+      },
+      {
+        "n": 200,
+        "median": 0.21770000603282824,
+        "p95": 0.4044999950565398,
+        "max": 0.5224000051384792,
+        "clients": 10
+      }
+    ],
+    "stalled": {
+      "second_client_can_chat": true,
+      "ms": 24.076400004560128
+    }
+  },
+  "single": {
+    "connect": [
+      {
+        "clients": 1,
+        "welcomed": 1,
+        "blocked": 0,
+        "welcome_ms_median": 18.661200010683388,
+        "welcome_ms_max": 18.661200010683388
+      },
+      {
+        "clients": 2,
+        "welcomed": 1,
+        "blocked": 1,
+        "welcome_ms_median": 15.15169999038335,
+        "welcome_ms_max": 15.15169999038335
+      },
+      {
+        "clients": 5,
+        "welcomed": 1,
+        "blocked": 4,
+        "welcome_ms_median": 1.4001000090502203,
+        "welcome_ms_max": 1.4001000090502203
+      },
+      {
+        "clients": 8,
+        "welcomed": 1,
+        "blocked": 7,
+        "welcome_ms_median": 1.8394000071566552,
+        "welcome_ms_max": 1.8394000071566552
+      },
+      {
+        "clients": 10,
+        "welcomed": 1,
+        "blocked": 9,
+        "welcome_ms_median": 1.6936999891186133,
+        "welcome_ms_max": 1.6936999891186133
+      }
+    ],
+    "broadcast": [
+      {
+        "n": 20,
+        "median": 0.07699999696342275,
+        "p95": 0.11720000475179404,
+        "max": 0.19269999756943434,
+        "clients": 1
+      },
+      {
+        "clients": 2,
+        "na": true
+      },
+      {
+        "clients": 5,
+        "na": true
+      },
+      {
+        "clients": 8,
+        "na": true
+      },
+      {
+        "clients": 10,
+        "na": true
+      }
+    ],
+    "stalled": {
+      "second_client_can_chat": false,
+      "ms": null,
+      "error": "TimeoutError"
+    }
+  }
+}
